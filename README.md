@@ -1,7 +1,7 @@
 # BriefReady — Zero-Assumption Project Brief Reviewer
 **By ZeroGuess Labs** | Built for **TryHackingMe Hackathon (Full-Stack Product Engineering Track)**
 
-> **Live Demo:** https://github.io  
+> **Live Demo:** https://zeroguess-labs.netlify.app/
 > **Solo Builder:** Sanika Devkate (`sanikadevkate0708@gmail.com`)
 
 ---
