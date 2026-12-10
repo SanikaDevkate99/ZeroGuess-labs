@@ -47,9 +47,11 @@ export function analyzeRequest(rawText) {
             let match;
             while ((match = rule.pattern.exec(sent.text)) !== null) {
                 const start = sent.start + match.index;
-                const end = start + match[0].length;
+                let end = start + match[0].length;
+                while (end > start && /[\s,.;:]/.test(rawText[end - 1])) {
+                    end--;
+                }
                 const prefixWindow = sent.text.slice(Math.max(0, match.index - 45), match.index);
-
                 if (NEGATION_SIGNALS.test(prefixWindow)) {
                     rawFindings.push({
                         id: `f-${idSeq++}`,
