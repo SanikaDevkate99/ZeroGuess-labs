@@ -117,7 +117,6 @@ function runReview() {
     renderEditableBrief(editableBrief, currentAnalysis);
     renderClientQuestions(clientQuestions, questionsCountBadge, currentAnalysis, toneSelect.value);
 
-    // Always update Citation Verification Gate & [start:end] badges
     renderGateProof(currentAnalysis);
     decorateFindingCards(currentAnalysis);
 }
@@ -136,11 +135,9 @@ function clearWorkspace() {
     renderGateProof({ rawText: "", confirmed: [], unclear: [], excluded: [], missing: [] });
 }
 
-/* ---- Core Button Events ---- */
 reviewBtn.addEventListener("click", runReview);
 document.getElementById("clearBtn").addEventListener("click", clearWorkspace);
 
-/* ---- Sample & Custom Chips ---- */
 document.querySelectorAll("[data-sample]").forEach((btn) => {
     btn.addEventListener("click", () => {
         const key = btn.dataset.sample;
@@ -167,13 +164,25 @@ document.querySelector("[data-custom-sample]")?.addEventListener("click", (e) =>
     showToast("Other / Custom mode — paste any client inquiry!");
 });
 
-/* ---- Live Character Counter on Typing ---- */
+document.querySelectorAll(".filter-pill").forEach((pill) => {
+    pill.addEventListener("click", () => {
+        document.querySelectorAll(".filter-pill").forEach((p) => p.classList.remove("is-active"));
+        pill.classList.add("is-active");
+        const filter = pill.dataset.filter;
+        const conf = document.querySelector(".group-confirmed");
+        const uncl = document.querySelector(".group-unclear");
+        const miss = document.querySelector(".group-missing");
+        if (conf) conf.hidden = filter !== "all" && filter !== "confirmed";
+        if (uncl) uncl.hidden = filter !== "all" && filter !== "unclear";
+        if (miss) miss.hidden = filter !== "all" && filter !== "missing";
+    });
+});
+
 requestInput.addEventListener("input", () => {
     const len = requestInput.value.trim().length;
     charStats.textContent = `${len} character${len === 1 ? "" : "s"}`;
 });
 
-/* ---- Tone Switcher & Clipboard Actions ---- */
 toneSelect.addEventListener("change", () => {
     if (currentAnalysis) {
         renderClientQuestions(clientQuestions, questionsCountBadge, currentAnalysis, toneSelect.value);
@@ -188,7 +197,6 @@ document.getElementById("copyQuestionsBtn").addEventListener("click", () => {
     copyTextSafe(clientQuestions.innerText, "Client Questions");
 });
 
-/* ---- Accessible Tabs (Click + Arrow Keys) ---- */
 const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
 const panels = Array.from(document.querySelectorAll('[role="tabpanel"]'));
 
@@ -217,7 +225,6 @@ tabs.forEach((tab, i) => {
     });
 });
 
-/* ---- Ctrl/Cmd + Enter Shortcut ---- */
 document.addEventListener("keydown", (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
         e.preventDefault();
@@ -225,7 +232,6 @@ document.addEventListener("keydown", (e) => {
     }
 });
 
-/* ---- Download Brief as Markdown ---- */
 function briefToMarkdown(root) {
     const lines = [];
     root.querySelectorAll("h1,h2,h3,h4,p,li").forEach((el) => {
@@ -257,11 +263,15 @@ document.getElementById("downloadBriefBtn")?.addEventListener("click", () => {
     a.remove();
     URL.revokeObjectURL(url);
 });
-/* ---- Restore Saved Draft on Load ---- */
 window.addEventListener("DOMContentLoaded", () => {
     const saved = localStorage.getItem("briefready_draft");
     if (saved) {
         requestInput.value = saved;
+        runReview();
+    } else {
+        const defaultBtn = document.querySelector('[data-sample="startup"]');
+        setActiveChip(defaultBtn);
+        requestInput.value = SAMPLES.startup;
         runReview();
     }
 });
