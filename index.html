@@ -4,96 +4,84 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>BriefReady — ZeroGuess Labs | Zero-Assumption Scope Engine</title>
-  <link rel="preconnect" href="https://googleapis.com" />
-  <link rel="preconnect" href="https://gstatic.com" crossorigin />
-  <link href="https://googleapis.com" rel="stylesheet" />
-  <link href="https://jsdelivr.net" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
 
-  <!-- Top Navigation Bar -->
-  <header class="app-header sticky-top">
-    <div class="container-fluid px-3 px-lg-4 py-2 d-flex flex-wrap justify-content-between align-items-center gap-2">
-      <div class="d-flex align-items-center gap-2">
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-group">
         <div class="brand-mark">BR</div>
         <div>
-          <div class="d-flex align-items-center gap-2">
-            <span class="fw-bold fs-5 text-white">BriefReady</span>
+          <div class="brand-title-row">
+            <span class="brand-name">BriefReady</span>
             <span class="brand-pill">by ZeroGuess Labs</span>
           </div>
-          <div class="small text-muted-custom d-none d-sm-block">Zero-Assumption Project Brief &amp; Scope Reviewer</div>
+          <div class="brand-subtitle">Zero-Assumption Project Brief &amp; Scope Reviewer</div>
         </div>
       </div>
 
-      <!-- Status Indicators -->
-      <div class="d-flex align-items-center gap-3 flex-wrap">
+      <div class="status-group">
         <div class="gate-badge" title="Every extracted quote is verified via exact character offsets">
           <span class="pulse-dot"></span>
           <span>Citation Gate: <strong>Active</strong></span>
         </div>
 
         <div class="readiness-box">
-          <div class="d-flex justify-content-between align-items-center small mb-1 gap-3">
+          <div class="readiness-header">
             <span class="text-muted-custom">Scope Readiness</span>
-            <span id="readinessLabel" class="fw-semibold text-light">0% — Idle</span>
+            <span id="readinessLabel" class="fw-semibold">0% — Idle</span>
           </div>
-          <div class="progress readiness-bar" role="progressbar" aria-label="Scope readiness score" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
-            <div id="readinessProgress" class="progress-bar bg-secondary" style="width: 0%"></div>
+          <div class="readiness-bar" role="progressbar" aria-label="Scope readiness score" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+            <div id="readinessProgress" class="readiness-fill" style="width: 0%"></div>
           </div>
         </div>
       </div>
     </div>
   </header>
 
-  <!-- Main Workspace -->
-  <main class="container-fluid px-3 px-lg-4 py-3">
-    <div class="row g-3">
+  <main class="workspace-container">
+    <div class="workspace-grid">
 
-      <!-- LEFT PANE: Raw Input + Locked Immutable Original Text -->
-      <div class="col-lg-5 d-flex flex-column gap-3">
-        
-        <!-- Input Card -->
+      <div class="left-column">
+
         <section class="glass-card">
-          <div class="card-top d-flex justify-content-between align-items-center flex-wrap gap-2">
+          <div class="card-top">
             <span class="section-title">01. Client Request Input</span>
-            <div class="btn-group btn-group-sm" role="group" aria-label="Sample project requests">
-              <button type="button" class="btn btn-sample sample-btn" data-sample="cafe">Cafe</button>
-              <button type="button" class="btn btn-sample sample-btn" data-sample="hotel">Hotel</button>
-              <button type="button" class="btn btn-sample sample-btn" data-sample="startup">Startup</button>
+            <div class="sample-group" role="group" aria-label="Sample project requests">
+              <button type="button" class="btn-sample sample-btn" data-sample="cafe">Cafe</button>
+              <button type="button" class="btn-sample sample-btn" data-sample="hotel">Hotel</button>
+              <button type="button" class="btn-sample sample-btn" data-sample="startup">Startup</button>
             </div>
           </div>
-          <div class="p-3">
-            <label for="requestInput" class="visually-hidden">Paste raw client request</label>
-            <textarea id="requestInput" class="form-control code-input mb-3" rows="5"
+          <div class="card-body-pad">
+            <label for="requestInput" class="sr-only">Paste raw client request</label>
+            <textarea id="requestInput" class="code-input" rows="5"
               placeholder="Paste raw WhatsApp message, email, or chat brief here..."></textarea>
-            <div class="d-flex gap-2">
-              <button id="reviewBtn" class="btn btn-accent flex-grow-1 fw-semibold">
-                Review &amp; Extract Scope
-              </button>
-              <button id="clearBtn" class="btn btn-ghost">Clear</button>
+            <div class="action-row">
+              <button id="reviewBtn" type="button" class="btn-accent">Review &amp; Extract Scope</button>
+              <button id="clearBtn" type="button" class="btn-ghost">Clear</button>
             </div>
           </div>
         </section>
 
-        <!-- Locked Immutable Original Text -->
-        <section class="glass-card flex-grow-1 d-flex flex-column">
-          <div class="card-top d-flex justify-content-between align-items-center flex-wrap gap-2">
-            <div class="d-flex align-items-center gap-2">
+        <section class="glass-card flex-fill-card">
+          <div class="card-top">
+            <div class="title-with-tag">
               <span class="section-title">02. Immutable Original Wording</span>
               <span class="lock-tag">Read-Only</span>
             </div>
-            <div class="d-flex gap-2 small">
+            <div class="legend-group">
               <span class="legend-chip legend-confirmed">Confirmed</span>
               <span class="legend-chip legend-unclear">Unclear</span>
               <span class="legend-chip legend-excluded">Excluded</span>
             </div>
           </div>
-          <div class="p-3 flex-grow-1 d-flex flex-column">
-            <div id="originalPane" class="original-pane flex-grow-1" tabindex="0">
-              <span class="text-muted-custom fst-italic">Paste a client request above and click "Review &amp; Extract Scope". Every finding will link directly to exact character offsets here.</span>
+          <div class="card-body-pad flex-fill-col">
+            <div id="originalPane" class="original-pane" tabindex="0">
+              <span class="text-muted-custom italic">Paste a client request above and click "Review &amp; Extract Scope". Every finding will link directly to exact character offsets here.</span>
             </div>
-            <div class="d-flex justify-content-between align-items-center mt-2 pt-2 border-top border-subtle small text-muted-custom">
+            <div class="pane-footer">
               <span id="charStats">0 chars · 0 sentences</span>
               <span>Click any finding card to jump to quote</span>
             </div>
@@ -102,111 +90,92 @@
 
       </div>
 
-      <!-- RIGHT PANE: Tabbed Review, Editable Brief & Client Questions -->
-      <div class="col-lg-7 d-flex flex-column">
-        <section class="glass-card flex-grow-1 d-flex flex-column">
-          
-          <!-- Navigation Tabs -->
-          <div class="card-top d-flex justify-content-between align-items-center flex-wrap gap-2">
-            <ul class="nav nav-pills custom-tabs" id="workspaceTabs" role="tablist">
-              <li class="nav-item" role="presentation">
-                <button class="nav-link active" id="audit-tab" data-bs-toggle="pill" data-bs-target="#auditPane" type="button" role="tab">
-                  Scope Audit <span id="totalFindingsBadge" class="badge rounded-pill bg-dark ms-1">0</span>
-                </button>
-              </li>
-              <li class="nav-item" role="presentation">
-                <button class="nav-link" id="brief-tab" data-bs-toggle="pill" data-bs-target="#briefPane" type="button" role="tab">
-                  Editable Brief &amp; Checklist
-                </button>
-              </li>
-              <li class="nav-item" role="presentation">
-                <button class="nav-link" id="questions-tab" data-bs-toggle="pill" data-bs-target="#questionsPane" type="button" role="tab">
-                  Client Questions <span id="questionsCountBadge" class="badge rounded-pill bg-dark ms-1">0</span>
-                </button>
-              </li>
-            </ul>
+      <div class="right-column">
+        <section class="glass-card flex-fill-card">
+
+          <div class="card-top">
+            <div class="tab-bar" role="tablist">
+              <button class="tab-btn active" type="button" role="tab" data-target="auditPane" aria-selected="true">
+                Scope Audit <span id="totalFindingsBadge" class="tab-badge">0</span>
+              </button>
+              <button class="tab-btn" type="button" role="tab" data-target="briefPane" aria-selected="false">
+                Editable Brief &amp; Checklist
+              </button>
+              <button class="tab-btn" type="button" role="tab" data-target="questionsPane" aria-selected="false">
+                Client Questions <span id="questionsCountBadge" class="tab-badge">0</span>
+              </button>
+            </div>
           </div>
 
-          <!-- Tab Content -->
-          <div class="tab-content p-3 flex-grow-1" id="workspaceTabContent">
-            
-            <!-- TAB 1: Scope Audit -->
-            <div class="tab-pane fade show active" id="auditPane" role="tabpanel">
-              <div class="row g-3">
-                <div class="col-md-4">
-                  <div class="audit-column border-confirmed">
-                    <div class="audit-col-header text-emerald">
-                      <span>Confirmed</span>
-                      <span id="confirmedCount" class="count-pill bg-emerald-soft">0</span>
-                    </div>
-                    <div id="confirmedList" class="audit-list">
-                      <p class="empty-hint">Explicit, committed facts backed by exact quotes.</p>
-                    </div>
+          <div class="card-body-pad flex-fill-col">
+
+            <div class="tab-panel active" id="auditPane" role="tabpanel">
+              <div class="audit-grid">
+                <div class="audit-column border-confirmed">
+                  <div class="audit-col-header text-emerald">
+                    <span>Confirmed</span>
+                    <span id="confirmedCount" class="count-pill bg-emerald-soft">0</span>
+                  </div>
+                  <div id="confirmedList" class="audit-list">
+                    <p class="empty-hint">Explicit, committed facts backed by exact quotes.</p>
                   </div>
                 </div>
 
-                <div class="col-md-4">
-                  <div class="audit-column border-unclear">
-                    <div class="audit-col-header text-amber">
-                      <span>Unclear / Vague</span>
-                      <span id="unclearCount" class="count-pill bg-amber-soft">0</span>
-                    </div>
-                    <div id="unclearList" class="audit-list">
-                      <p class="empty-hint">Subjective words, hedges, or unattributed owners.</p>
-                    </div>
+                <div class="audit-column border-unclear">
+                  <div class="audit-col-header text-amber">
+                    <span>Unclear / Vague</span>
+                    <span id="unclearCount" class="count-pill bg-amber-soft">0</span>
+                  </div>
+                  <div id="unclearList" class="audit-list">
+                    <p class="empty-hint">Subjective words, hedges, or unattributed owners.</p>
                   </div>
                 </div>
 
-                <div class="col-md-4">
-                  <div class="audit-column border-missing">
-                    <div class="audit-col-header text-rose">
-                      <span>Missing Decisions</span>
-                      <span id="missingCount" class="count-pill bg-rose-soft">0</span>
-                    </div>
-                    <div id="missingList" class="audit-list">
-                      <p class="empty-hint">Critical scope pillars absent from the message.</p>
-                    </div>
+                <div class="audit-column border-missing">
+                  <div class="audit-col-header text-rose">
+                    <span>Missing Decisions</span>
+                    <span id="missingCount" class="count-pill bg-rose-soft">0</span>
+                  </div>
+                  <div id="missingList" class="audit-list">
+                    <p class="empty-hint">Critical scope pillars absent from the message.</p>
                   </div>
                 </div>
               </div>
 
-              <!-- Explicitly Excluded Strip -->
-              <div id="excludedSection" class="mt-3 d-none">
+              <div id="excludedSection" class="excluded-wrap hidden">
                 <div class="audit-column border-excluded">
                   <div class="audit-col-header text-slate-light">
                     <span>Explicitly Excluded (Negation Guard Triggered)</span>
-                    <span id="excludedCount" class="count-pill bg-secondary">0</span>
+                    <span id="excludedCount" class="count-pill bg-slate-soft">0</span>
                   </div>
                   <div id="excludedList" class="audit-list"></div>
                 </div>
               </div>
             </div>
 
-            <!-- TAB 2: Editable Brief & Deliverables Checklist -->
-            <div class="tab-pane fade" id="briefPane" role="tabpanel">
-              <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
-                <span class="small text-muted-custom">Generated strictly from Confirmed quotes. Unresolved fields are marked <strong class="text-rose">To be confirmed</strong>. Click text below to edit.</span>
-                <button id="copyBriefBtn" class="btn btn-sm btn-emerald fw-semibold">Copy Brief</button>
+            <div class="tab-panel" id="briefPane" role="tabpanel">
+              <div class="panel-toolbar">
+                <span class="toolbar-hint">Generated strictly from Confirmed quotes. Unresolved fields are marked <strong class="text-rose">To be confirmed</strong>. Click text below to edit.</span>
+                <button id="copyBriefBtn" type="button" class="btn-emerald">Copy Brief</button>
               </div>
-                            <div id="editableBrief" contenteditable="true" class="editor-surface" spellcheck="false">
-                <p class="text-muted-custom mb-0">Run a review to generate your fact-locked project brief and deliverables checklist.</p>
+              <div id="editableBrief" contenteditable="true" class="editor-surface" spellcheck="false">
+                <p class="text-muted-custom">Run a review to generate your fact-locked project brief and deliverables checklist.</p>
               </div>
             </div>
 
-            <!-- TAB 3: Prioritized Client Questions -->
-            <div class="tab-pane fade" id="questionsPane" role="tabpanel">
-              <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
-                <div class="d-flex align-items-center gap-2">
-                  <label for="toneSelect" class="small text-muted-custom mb-0">Reply Tone:</label>
-                  <select id="toneSelect" class="form-select form-select-sm dark-select">
+            <div class="tab-panel" id="questionsPane" role="tabpanel">
+              <div class="panel-toolbar">
+                <div class="tone-control">
+                  <label for="toneSelect" class="toolbar-hint">Reply Tone:</label>
+                  <select id="toneSelect" class="dark-select">
                     <option value="whatsapp">WhatsApp Friendly</option>
                     <option value="email">Formal Email</option>
                   </select>
                 </div>
-                <button id="copyQuestionsBtn" class="btn btn-sm btn-accent fw-semibold">Copy Questions</button>
+                <button id="copyQuestionsBtn" type="button" class="btn-accent btn-sm">Copy Questions</button>
               </div>
               <div id="clientQuestions" contenteditable="true" class="editor-surface" spellcheck="false">
-                <p class="text-muted-custom mb-0">Prioritized clarification questions will appear here ready to copy and send.</p>
+                <p class="text-muted-custom">Prioritized clarification questions will appear here ready to copy and send.</p>
               </div>
             </div>
 
@@ -217,21 +186,30 @@
     </div>
   </main>
 
-  <!-- Accessible Copy Confirmation Toast -->
-  <div class="toast-container position-fixed bottom-0 end-0 p-3">
-    <div id="copyToast" class="toast align-items-center text-bg-dark border-info" role="status" aria-live="polite" aria-atomic="true">
-      <div class="d-flex">
-        <div id="toastMessage" class="toast-body fw-medium">Copied to clipboard!</div>
-        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
-      </div>
-    </div>
+  <div id="copyToast" class="toast-banner" role="status" aria-live="polite" aria-atomic="true">
+    <span id="copyToastBody">Copied to clipboard!</span>
   </div>
 
-  <script src="https://jsdelivr.net"></script>
+  <script>
+    const tabButtons = document.querySelectorAll(".tab-btn");
+    const tabPanels = document.querySelectorAll(".tab-panel");
+    tabButtons.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        tabButtons.forEach(function (b) {
+          b.classList.remove("active");
+          b.setAttribute("aria-selected", "false");
+        });
+        tabPanels.forEach(function (p) {
+          p.classList.remove("active");
+        });
+        btn.classList.add("active");
+        btn.setAttribute("aria-selected", "true");
+        const panel = document.getElementById(btn.getAttribute("data-target"));
+        if (panel) panel.classList.add("active");
+      });
+    });
+  </script>
   <script type="module" src="js/main.js"></script>
 </body>
 </html>
 
-
-
-                 
