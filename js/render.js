@@ -131,3 +131,76 @@ function renderMissingBucket(listEl, items) {
     listEl.appendChild(card);
   }
 }
+/* ===== UI UPGRADE: offset badges + verification gate proof bar ===== */
+
+/**
+ * Adds a [start:end] badge to every finding card.
+ * Matches a card by data-start/data-end if present; otherwise by the verbatim quote text.
+ */
+export function decorateFindingCards(result) {
+  const groups = [
+    ['confirmedList', result.confirmed],
+    ['unclearList', result.unclear],
+    ['excludedList', result.excluded],
+  ];
+
+  groups.forEach(([listId, findings]) => {
+    const list = document.getElementById(listId);
+    if (!list || !Array.isArray(findings)) return;
+
+    list.querySelectorAll('.offset-badge').forEach((b) => b.remove());
+    const cards = Array.from(list.children);
+    const used = new Set();
+
+    findings.forEach((f) => {
+      if (typeof f.start !== 'number' || typeof f.end !== 'number') return;
+
+      let card = cards.find(
+        (c) => !used.has(c) && c.dataset.start === String(f.start) && c.dataset.end === String(f.end)
+      );
+      if (!card && f.quote) {
+        const q = f.quote.trim();
+        card = cards.find((c) => !used.has(c) && c.textContent.includes(q));
+      }
+      if (!card) return;
+      used.add(card);
+
+      const badge = document.createElement('span');
+      badge.className = 'offset-badge';
+      badge.textContent = `[${f.start}:${f.end}]`;
+      badge.title = `Characters ${f.start} to ${f.end} of the original text`;
+      card.appendChild(badge);
+    });
+  });
+}
+
+/**
+ * Updates the Citation Verification Gate proof bar by re-verifying every
+ * finding that carries a span against the untouched raw text.
+ * "Blocked assumptions" = missing decisions + negated features the engine
+ * refused to guess or confirm.
+ */
+export function renderGateProof(result) {
+  const bar = document.getElementById('gateBar');
+  if (!bar) return;
+
+  const raw = result.rawText || '';
+  const spanned = [
+    ...(result.confirmed || []),
+    ...(result.unclear || []),
+    ...(result.excluded || []),
+  ].filter((f) => typeof f.start === 'number' && typeof f.end === 'number');
+
+  const total = spanned.length;
+  const verified = spanned.filter((f) => raw.slice(f.start, f.end) === f.quote).length;
+  const blocked = (result.missing || []).length + (result.excluded || []).length;
+
+  const state = total === 0 ? 'idle' : verified === total ? 'pass' : 'fail';
+  bar.dataset.state = state;
+
+  document.getElementById('gateVerified').textContent = `${verified}/${total}`;
+  document.getElementById('gateBlocked').textContent = String(blocked);
+  document.getElementById('gateFill').style.width = total ? `${(verified / total) * 100}%` : '0%';
+  document.getElementById('gateStatus').textContent =
+    state === 'pass' ? 'All quotes verbatim' : state === 'fail' ? `${total - verified} mismatch` : 'Idle';
+}

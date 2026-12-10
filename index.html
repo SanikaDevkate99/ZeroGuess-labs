@@ -1,214 +1,211 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BriefReady — ZeroGuess Labs | Zero-Assumption Scope Engine</title>
-  <link rel="stylesheet" href="style.css" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BriefReady · Zero-assumption brief reviewer · ZeroGuess Labs</title>
+  <meta name="description" content="Paste a client request. BriefReady separates what is confirmed from what is unclear or missing, with exact verbatim citations. 100% client-side, no AI, no guessing.">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <a class="skip-link" href="#requestInput">Skip to request input</a>
+  <div class="ambient" aria-hidden="true"></div>
 
-  <header class="app-header">
-    <div class="header-inner">
-      <div class="brand-group">
-        <div class="brand-mark">BR</div>
-        <div>
-          <div class="brand-title-row">
-            <span class="brand-name">BriefReady</span>
-            <span class="brand-pill">by ZeroGuess Labs</span>
-          </div>
-          <div class="brand-subtitle">Zero-Assumption Project Brief &amp; Scope Reviewer</div>
-        </div>
+  <!-- ============ TOP BAR ============ -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 4h9l5 5v11H5z"/><path d="M14 4v5h5"/><path d="m9 14 2 2 4-4"/>
+        </svg>
+      </span>
+      <div class="brand-text">
+        <strong>BriefReady</strong>
+        <span>by ZeroGuess Labs</span>
       </div>
+    </div>
 
-      <div class="status-group">
-        <div class="gate-badge" title="Every extracted quote is verified via exact character offsets">
-          <span class="pulse-dot"></span>
-          <span>Citation Gate: <strong>Active</strong></span>
-        </div>
+    <div class="topbar-pills" aria-label="Product guarantees">
+      <span class="pill pill-ok"><i class="dot"></i>100% offline</span>
+      <span class="pill"><i class="dot dot-violet"></i>Deterministic · no AI</span>
+    </div>
 
-        <div class="readiness-box">
-          <div class="readiness-header">
-            <span class="text-muted-custom">Scope Readiness</span>
-            <span id="readinessLabel" class="fw-semibold">0% — Idle</span>
-          </div>
-          <div class="readiness-bar" role="progressbar" aria-label="Scope readiness score" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
-            <div id="readinessProgress" class="readiness-fill" style="width: 0%"></div>
-          </div>
-        </div>
+    <div class="readiness" aria-live="polite">
+      <div class="readiness-head">
+        <span class="readiness-title">Brief readiness</span>
+        <span id="readinessLabel" class="readiness-label">Awaiting request</span>
+      </div>
+      <div class="progress-track" role="presentation">
+        <div id="readinessProgress" class="progress-fill"></div>
       </div>
     </div>
   </header>
 
-  <main class="workspace-container">
-    <div class="workspace-grid">
+  <!-- ============ WORKSPACE ============ -->
+  <main class="workspace">
 
-      <div class="left-column">
+    <!-- ---------- LEFT: input + locked original ---------- -->
+    <section class="col col-left">
 
-        <section class="glass-card">
-          <div class="card-top">
-            <span class="section-title">01. Client Request Input</span>
-            <div class="sample-group" role="group" aria-label="Sample project requests">
-              <button type="button" class="btn-sample sample-btn" data-sample="cafe">Cafe</button>
-              <button type="button" class="btn-sample sample-btn" data-sample="hotel">Hotel</button>
-              <button type="button" class="btn-sample sample-btn" data-sample="startup">Startup</button>
+      <article class="card" aria-labelledby="inputTitle">
+        <header class="card-head">
+          <h2 id="inputTitle"><span class="step">1</span>Client request</h2>
+          <div class="samples" role="group" aria-label="Load a sample request">
+            <button type="button" class="chip" data-sample="cafe">☕ Cafe</button>
+            <button type="button" class="chip" data-sample="hotel">🏨 Hotel</button>
+            <button type="button" class="chip" data-sample="startup">🚀 Startup</button>
+            <button type="button" class="chip chip-warn" data-edge-sample>⚡ Edge Case</button>
+          </div>
+        </header>
+
+        <div class="card-body">
+          <label class="sr-only" for="requestInput">Paste the client's project request</label>
+          <textarea id="requestInput" spellcheck="false" rows="8"
+            placeholder="Paste one client message here, or load a sample above…"></textarea>
+
+          <div class="actions">
+            <button id="reviewBtn" type="button" class="btn btn-primary">
+              Review request <kbd>Ctrl</kbd><kbd>↵</kbd>
+            </button>
+            <button id="clearBtn" type="button" class="btn btn-ghost">Clear</button>
+            <span id="charStats" class="char-stats">0 characters</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="card" aria-labelledby="originalTitle">
+        <header class="card-head">
+          <h2 id="originalTitle"><span class="step">2</span>Original wording</h2>
+          <span class="lock-tag">
+            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+            Locked · read-only
+          </span>
+        </header>
+
+        <div class="card-body card-body-flush">
+          <div id="originalPane" class="original-pane" tabindex="0" aria-label="Locked original client text"></div>
+        </div>
+
+        <!-- Citation Verification Gate proof bar -->
+        <footer id="gateBar" class="gate" data-state="idle" aria-live="polite">
+          <div class="gate-head">
+            <span class="gate-title">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.2 7.8 8 9 4.8-1.2 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>
+              Citation Verification Gate
+            </span>
+            <span id="gateStatus" class="gate-status">Idle</span>
+          </div>
+          <div class="gate-metrics">
+            <div class="metric">
+              <span id="gateVerified" class="metric-value">0/0</span>
+              <span class="metric-label">exact slice matches</span>
+            </div>
+            <div class="metric" title="Missing decisions + negated features the engine refused to guess or confirm">
+              <span id="gateBlocked" class="metric-value metric-blocked">0</span>
+              <span class="metric-label">blocked assumptions</span>
             </div>
           </div>
-          <div class="card-body-pad">
-            <label for="requestInput" class="sr-only">Paste raw client request</label>
-            <textarea id="requestInput" class="code-input" rows="5"
-              placeholder="Paste raw WhatsApp message, email, or chat brief here..."></textarea>
-            <div class="action-row">
-              <button id="reviewBtn" type="button" class="btn-accent">Review &amp; Extract Scope</button>
-              <button id="clearBtn" type="button" class="btn-ghost">Clear</button>
+          <div class="gate-track" role="presentation"><div id="gateFill" class="gate-fill"></div></div>
+          <code class="gate-rule">rawText.slice(start, end) === quote</code>
+        </footer>
+      </article>
+    </section>
+
+    <!-- ---------- RIGHT: review tabs ---------- -->
+    <section class="col col-right">
+      <article class="card card-tabs">
+        <div class="tabbar" role="tablist" aria-label="Review views">
+          <button class="tab is-active" role="tab" id="tab-review" aria-controls="panel-review" aria-selected="true" data-tab="review">
+            Review <span id="totalFindingsBadge" class="count-badge">0</span>
+          </button>
+          <button class="tab" role="tab" id="tab-brief" aria-controls="panel-brief" aria-selected="false" tabindex="-1" data-tab="brief">
+            Editable brief
+          </button>
+          <button class="tab" role="tab" id="tab-questions" aria-controls="panel-questions" aria-selected="false" tabindex="-1" data-tab="questions">
+            Questions <span id="questionsCountBadge" class="count-badge">0</span>
+          </button>
+        </div>
+
+        <!-- Review panel -->
+        <div class="tabpanel is-active" role="tabpanel" id="panel-review" aria-labelledby="tab-review">
+          <section class="group group-confirmed">
+            <header class="group-head">
+              <h3><i class="dot dot-green"></i>Confirmed</h3>
+              <span id="confirmedCount" class="count-badge">0</span>
+            </header>
+            <div id="confirmedList" class="finding-list"></div>
+          </section>
+
+          <section class="group group-unclear">
+            <header class="group-head">
+              <h3><i class="dot dot-amber"></i>Unclear</h3>
+              <span id="unclearCount" class="count-badge">0</span>
+            </header>
+            <div id="unclearList" class="finding-list"></div>
+          </section>
+
+          <section class="group group-missing">
+            <header class="group-head">
+              <h3><i class="dot dot-rose"></i>Missing</h3>
+              <span id="missingCount" class="count-badge">0</span>
+            </header>
+            <div id="missingList" class="finding-list"></div>
+          </section>
+
+          <section id="excludedSection" class="group group-excluded">
+            <header class="group-head">
+              <h3><i class="dot dot-slate"></i>Explicitly excluded</h3>
+              <span id="excludedCount" class="count-badge">0</span>
+            </header>
+            <div id="excludedList" class="finding-list"></div>
+          </section>
+        </div>
+
+        <!-- Brief panel -->
+        <div class="tabpanel" role="tabpanel" id="panel-brief" aria-labelledby="tab-brief">
+          <div class="panel-toolbar">
+            <p class="hint">Facts only. Unresolved fields stay <span class="tbc-tag">To be confirmed</span>. Click any field to edit.</p>
+            <div class="toolbar-actions">
+              <button id="downloadBriefBtn" type="button" class="btn btn-ghost btn-sm">↓ Download .md</button>
+              <button id="copyBriefBtn" type="button" class="btn btn-primary btn-sm">Copy Brief</button>
             </div>
           </div>
-        </section>
+          <div id="editableBrief" class="editable-brief"></div>
+        </div>
 
-        <section class="glass-card flex-fill-card">
-          <div class="card-top">
-            <div class="title-with-tag">
-              <span class="section-title">02. Immutable Original Wording</span>
-              <span class="lock-tag">Read-Only</span>
-            </div>
-            <div class="legend-group">
-              <span class="legend-chip legend-confirmed">Confirmed</span>
-              <span class="legend-chip legend-unclear">Unclear</span>
-              <span class="legend-chip legend-excluded">Excluded</span>
-            </div>
-          </div>
-          <div class="card-body-pad flex-fill-col">
-            <div id="originalPane" class="original-pane" tabindex="0">
-              <span class="text-muted-custom italic">Paste a client request above and click "Review &amp; Extract Scope". Every finding will link directly to exact character offsets here.</span>
-            </div>
-            <div class="pane-footer">
-              <span id="charStats">0 chars · 0 sentences</span>
-              <span>Click any finding card to jump to quote</span>
+        <!-- Questions panel -->
+        <div class="tabpanel" role="tabpanel" id="panel-questions" aria-labelledby="tab-questions">
+          <div class="panel-toolbar">
+            <label class="select-wrap">
+              <span>Tone</span>
+              <select id="toneSelect">
+                <option value="whatsapp">WhatsApp (casual)</option>
+                <option value="email">Formal email</option>
+              </select>
+            </label>
+            <div class="toolbar-actions">
+              <button id="copyQuestionsBtn" type="button" class="btn btn-primary btn-sm">Copy Questions</button>
             </div>
           </div>
-        </section>
-
-      </div>
-
-      <div class="right-column">
-        <section class="glass-card flex-fill-card">
-
-          <div class="card-top">
-            <div class="tab-bar" role="tablist">
-              <button class="tab-btn active" type="button" role="tab" data-target="auditPane" aria-selected="true">
-                Scope Audit <span id="totalFindingsBadge" class="tab-badge">0</span>
-              </button>
-              <button class="tab-btn" type="button" role="tab" data-target="briefPane" aria-selected="false">
-                Editable Brief &amp; Checklist
-              </button>
-              <button class="tab-btn" type="button" role="tab" data-target="questionsPane" aria-selected="false">
-                Client Questions <span id="questionsCountBadge" class="tab-badge">0</span>
-              </button>
-            </div>
-          </div>
-
-          <div class="card-body-pad flex-fill-col">
-
-            <div class="tab-panel active" id="auditPane" role="tabpanel">
-              <div class="audit-grid">
-                <div class="audit-column border-confirmed">
-                  <div class="audit-col-header text-emerald">
-                    <span>Confirmed</span>
-                    <span id="confirmedCount" class="count-pill bg-emerald-soft">0</span>
-                  </div>
-                  <div id="confirmedList" class="audit-list">
-                    <p class="empty-hint">Explicit, committed facts backed by exact quotes.</p>
-                  </div>
-                </div>
-
-                <div class="audit-column border-unclear">
-                  <div class="audit-col-header text-amber">
-                    <span>Unclear / Vague</span>
-                    <span id="unclearCount" class="count-pill bg-amber-soft">0</span>
-                  </div>
-                  <div id="unclearList" class="audit-list">
-                    <p class="empty-hint">Subjective words, hedges, or unattributed owners.</p>
-                  </div>
-                </div>
-
-                <div class="audit-column border-missing">
-                  <div class="audit-col-header text-rose">
-                    <span>Missing Decisions</span>
-                    <span id="missingCount" class="count-pill bg-rose-soft">0</span>
-                  </div>
-                  <div id="missingList" class="audit-list">
-                    <p class="empty-hint">Critical scope pillars absent from the message.</p>
-                  </div>
-                </div>
-              </div>
-
-              <div id="excludedSection" class="excluded-wrap hidden">
-                <div class="audit-column border-excluded">
-                  <div class="audit-col-header text-slate-light">
-                    <span>Explicitly Excluded (Negation Guard Triggered)</span>
-                    <span id="excludedCount" class="count-pill bg-slate-soft">0</span>
-                  </div>
-                  <div id="excludedList" class="audit-list"></div>
-                </div>
-              </div>
-            </div>
-
-            <div class="tab-panel" id="briefPane" role="tabpanel">
-              <div class="panel-toolbar">
-                <span class="toolbar-hint">Generated strictly from Confirmed quotes. Unresolved fields are marked <strong class="text-rose">To be confirmed</strong>. Click text below to edit.</span>
-                <button id="copyBriefBtn" type="button" class="btn-emerald">Copy Brief</button>
-              </div>
-              <div id="editableBrief" contenteditable="true" class="editor-surface" spellcheck="false">
-                <p class="text-muted-custom">Run a review to generate your fact-locked project brief and deliverables checklist.</p>
-              </div>
-            </div>
-
-            <div class="tab-panel" id="questionsPane" role="tabpanel">
-              <div class="panel-toolbar">
-                <div class="tone-control">
-                  <label for="toneSelect" class="toolbar-hint">Reply Tone:</label>
-                  <select id="toneSelect" class="dark-select">
-                    <option value="whatsapp">WhatsApp Friendly</option>
-                    <option value="email">Formal Email</option>
-                  </select>
-                </div>
-                <button id="copyQuestionsBtn" type="button" class="btn-accent btn-sm">Copy Questions</button>
-              </div>
-              <div id="clientQuestions" contenteditable="true" class="editor-surface" spellcheck="false">
-                <p class="text-muted-custom">Prioritized clarification questions will appear here ready to copy and send.</p>
-              </div>
-            </div>
-
-          </div>
-        </section>
-      </div>
-
-    </div>
+          <div id="clientQuestions" class="client-questions"></div>
+        </div>
+      </article>
+    </section>
   </main>
 
-  <div id="copyToast" class="toast-banner" role="status" aria-live="polite" aria-atomic="true">
-    <span id="copyToastBody">Copied to clipboard!</span>
+  <footer class="site-footer">
+    <span>BriefReady · ZeroGuess Labs</span>
+    <span>Runs entirely in your browser. Nothing is uploaded, nothing is guessed.</span>
+  </footer>
+
+  <!-- Copy toast -->
+  <div id="copyToast" class="toast" role="status" aria-live="polite">
+    <span class="toast-dot" aria-hidden="true"></span>
+    <span id="copyToastBody">Copied</span>
   </div>
 
-  <script>
-    const tabButtons = document.querySelectorAll(".tab-btn");
-    const tabPanels = document.querySelectorAll(".tab-panel");
-    tabButtons.forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        tabButtons.forEach(function (b) {
-          b.classList.remove("active");
-          b.setAttribute("aria-selected", "false");
-        });
-        tabPanels.forEach(function (p) {
-          p.classList.remove("active");
-        });
-        btn.classList.add("active");
-        btn.setAttribute("aria-selected", "true");
-        const panel = document.getElementById(btn.getAttribute("data-target"));
-        if (panel) panel.classList.add("active");
-      });
-    });
-  </script>
   <script type="module" src="js/main.js"></script>
 </body>
 </html>
