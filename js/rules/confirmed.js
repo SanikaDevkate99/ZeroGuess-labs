@@ -14,13 +14,14 @@ export const CONFIRMED_RULES = [
   {
     id: "conf-features",
     category: "Core Features & Functionality",
-    pattern: /\b(digital menu|menu|contact form|booking form|booking system|bookings|whatsapp(?:\s+inquir(?:y|ies)|\s+booking)?|photo gallery|gallery|google maps(?:\s+location)?|location map|pricing cards|testimonials|waitlist(?:\s+signup\s+form)?|signup form|online shop)\b/i,
+    pattern: /\b(digital menu|menu|contact form|booking form|booking system|bookings|whatsapp(?:\s+inquir(?:y|ies)|\s+booking(?:\s+button)?)?|photo gallery|gallery|google maps(?:\s+location)?|location map|pricing cards|testimonials|waitlist(?:\s+signup\s+form)?|signup form|online shop|payment gateway)\b/i,
     requireCommitment: true
+   
   },
   {
     id: "conf-scale",
     category: "Project Context & Scale",
-    pattern: /\b(\d+[- ]?room\s+(?:boutique\s+)?(?:hotel|homestay|resort)|cafe|restaurant|boutique\s+(?:hotel|homestay)|saas\s+startup|startup)\b/i,
+    pattern: /\b(digital menu|menu|contact form|booking form|booking system|bookings|whatsapp(?:\s+inquir(?:y|ies)|\s+booking(?:\s+button)?)?|photo gallery|gallery|google maps(?:\s+location)?|location map|pricing cards|testimonials|waitlist(?:\s+signup\s+form)?|signup form|online shop|payment gateway)\b/i,
     requireCommitment: false
   },
   {
