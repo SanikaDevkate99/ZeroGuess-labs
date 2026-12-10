@@ -40,11 +40,13 @@ let currentAnalysis = null;
 function showToast(message) {
   const toastEl = document.getElementById("copyToast");
   const toastBody = document.getElementById("copyToastBody");
-  if (!toastEl || !toastBody) return;
-  toastBody.textContent = message;
-  const toast = window.bootstrap ? new window.bootstrap.Toast(toastEl, { delay: 2000 }) : null;
-  if (toast) toast.show();
+  if (!toastEl) return;
+  if (toastBody) toastBody.textContent = message;
+  else toastEl.textContent = message;
+  toastEl.classList.add("show", "is-visible");
+  setTimeout(() => toastEl.classList.remove("show", "is-visible"), 2000);
 }
+
 
 async function copyTextSafe(text, label) {
   if (!text.trim()) return;
@@ -122,12 +124,16 @@ document.getElementById("clearBtn").addEventListener("click", () => {
   questionsCountBadge.textContent = "0";
 });
 
-document.querySelectorAll(".sample-btn").forEach(btn => {
+document.querySelectorAll("[data-sample], [data-preset], .sample-btn, .preset-btn").forEach(btn => {
   btn.addEventListener("click", () => {
-    requestInput.value = SAMPLES[btn.dataset.sample];
-    runReview();
+    const key = (btn.dataset.sample || btn.dataset.preset || btn.textContent.trim().toLowerCase());
+    if (SAMPLES[key]) {
+      requestInput.value = SAMPLES[key];
+      runReview();
+    }
   });
 });
+
 
 toneSelect.addEventListener("change", () => {
   if (currentAnalysis) {
