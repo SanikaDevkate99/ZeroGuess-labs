@@ -1,0 +1,168 @@
+import { segmentText } from "./segment.js";
+import {
+  COMMITMENT_SIGNALS,
+  HEDGE_SIGNALS,
+  NEGATION_SIGNALS,
+  CONFIRMED_RULES
+} from "./rules/confirmed.js";
+import { UNCLEAR_LEXICON } from "./rules/unclear.js";
+import { MISSING_PILLARS } from "./rules/missing.js";
+
+export function analyzeRequest(rawText) {
+  const sentences = segmentText(rawText);
+  const rawFindings = [];
+  let idSeq = 1;
+
+  // 1. Scan each sentence for Unclear terms & Confirmed rules
+  for (const sent of sentences) {
+    // A. Unclear / Vague terms
+    for (const entry of UNCLEAR_LEXICON) {
+      if (entry.ignoreIf && entry.ignoreIf.some(rx => rx.test(sent.text))) {
+        continue;
+      }
+
+      entry.pattern.lastIndex = 0;
+      let match;
+      while ((match = entry.pattern.exec(sent.text)) !== null) {
+        const start = sent.start + match.index;
+        const end = start + match[0].length;
+        rawFindings.push({
+          id: `f-${idSeq++}`,
+          type: "unclear",
+          category: entry.term,
+          start,
+          end,
+          sentenceStart: sent.start,
+          sentenceEnd: sent.end,
+          quote: rawText.slice(start, end),
+          reason: entry.risk
+        });
+      }
+    }
+
+    // B. Confirmed rules with commitment, negation, and hedge guards
+    for (const rule of CONFIRMED_RULES) {
+      if (rule.rejectIfContains && rule.rejectIfContains.test(sent.text)) {
+        continue;
+      }
+
+      const match = rule.pattern.exec(sent.text);
+      if (!match) continue;
+
+      const start = sent.start + match.index;
+      const end = start + match[0].length;
+      const prefixWindow = sent.text.slice(Math.max(0, match.index - 45), match.index);
+
+      // Negation guard -> classify as Explicitly Excluded
+      if (NEGATION_SIGNALS.test(prefixWindow)) {
+        rawFindings.push({
+          id: `f-${idSeq++}`,
+          type: "excluded",
+          category: rule.category,
+          start,
+          end,
+          sentenceStart: sent.start,
+          sentenceEnd: sent.end,
+          quote: rawText.slice(start, end),
+          reason: "Explicitly excluded by client negation in this sentence."
+        });
+        continue;
+      }
+
+      // Hedge guard -> downgrade tentative statement to Unclear
+      if (HEDGE_SIGNALS.test(sent.text)) {
+        rawFindings.push({
+          id: `f-${idSeq++}`,
+          type: "unclear",
+          category: `Tentative: ${rule.category}`,
+          start,
+          end,
+          sentenceStart: sent.start,
+          sentenceEnd: sent.end,
+          quote: rawText.slice(start, end),
+          reason: "Mentioned with hedging/uncertainty — confirm before treating as committed scope."
+        });
+        continue;
+      }
+
+      // Commitment signal check
+      if (rule.requireCommitment && !COMMITMENT_SIGNALS.test(sent.text)) {
+        continue;
+      }
+
+      rawFindings.push({
+        id: `f-${idSeq++}`,
+        type: "confirmed",
+        category: rule.category,
+        start,
+        end,
+        sentenceStart: sent.start,
+        sentenceEnd: sent.end,
+        quote: rawText.slice(start, end),
+        reason: `Explicitly stated in client request (${sent.text}).`
+      });
+    }
+  }
+
+  // 2. Verification Gate (Zero-Hallucination Guarantee)
+  const verified = rawFindings.filter(
+    f => f.start >= 0 && f.end <= rawText.length && rawText.slice(f.start, f.end) === f.quote
+  );
+
+  // 3. Overlap Resolution (Unclear > Excluded > Confirmed, then longer span)
+  const priorityMap = { unclear: 3, excluded: 2, confirmed: 1 };
+  const sorted = [...verified].sort((a, b) => {
+    if (a.start !== b.start) return a.start - b.start;
+    if (priorityMap[b.type] !== priorityMap[a.type]) {
+      return priorityMap[b.type] - priorityMap[a.type];
+    }
+    return (b.end - b.start) - (a.end - a.start);
+  });
+
+  const nonOverlapping = [];
+  let lastEnd = -1;
+  for (const item of sorted) {
+    if (item.start >= lastEnd) {
+      nonOverlapping.push(item);
+      lastEnd = item.end;
+    }
+  }
+
+  // Separate buckets (keep all verified cards for audit, non-overlapping spans for <mark> rendering)
+  const confirmed = verified.filter(f => f.type === "confirmed");
+  const unclear = verified.filter(f => f.type === "unclear");
+  const excluded = verified.filter(f => f.type === "excluded");
+
+  // 4. Missing Scope Pillars (Absence-based across entire text)
+  const missing = [];
+  for (const pillar of MISSING_PILLARS) {
+    const hasConfirmedForField = confirmed.some(c => c.category === pillar.field);
+    if (!hasConfirmedForField && !pillar.presenceSignals.test(rawText)) {
+      missing.push({
+        id: pillar.id,
+        type: "missing",
+        category: pillar.field,
+        priority: pillar.priority,
+        question: pillar.question,
+        reason: "Not specified anywhere in the client request."
+      });
+    }
+  }
+
+  // 5. Scope Readiness Score
+  const confirmedCategories = new Set(confirmed.map(c => c.category)).size;
+  const penalty = unclear.length * 6 + missing.length * 8;
+  const rawScore = Math.round((confirmedCategories / MISSING_PILLARS.length) * 100 - penalty * 0.35);
+  const score = rawText.trim() ? Math.max(12, Math.min(100, rawScore)) : 0;
+
+  return {
+    rawText,
+    sentences,
+    confirmed,
+    unclear,
+    missing,
+    excluded,
+    highlightSpans: nonOverlapping,
+    score
+  };
+}
