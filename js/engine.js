@@ -129,9 +129,10 @@ export function analyzeRequest(rawText) {
   }
 
   // Separate buckets (keep all verified cards for audit, non-overlapping spans for <mark> rendering)
-  const confirmed = verified.filter(f => f.type === "confirmed");
-  const unclear = verified.filter(f => f.type === "unclear");
-  const excluded = verified.filter(f => f.type === "excluded");
+  const confirmed = nonOverlapping.filter(f => f.type === "confirmed");
+  const unclear = nonOverlapping.filter(f => f.type === "unclear");
+  const excluded = nonOverlapping.filter(f => f.type === "excluded");
+
 
   // 4. Missing Scope Pillars (Absence-based across entire text)
   const missing = [];
