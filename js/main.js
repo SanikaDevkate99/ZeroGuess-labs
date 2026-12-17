@@ -12,6 +12,7 @@ const SAMPLES = {
   cafe: "Hi! I need a modern website for my cafe in Koregaon Park quickly. It should have our digital menu, photo gallery, Google Maps location, and a contact form. We will share photos later.",
   hotel: "Looking for a simple website for our 12-room boutique homestay in Lonavala. Guests should see room details and send booking inquiries on WhatsApp. Need it ASAP before next weekend, budget is ₹18,000.",
   startup: "We want a clean, user-friendly landing page for our SaaS startup with pricing cards, testimonials, and a waitlist signup form. Launch is 25 Dec. Copy and logo will be provided by our team."
+  thread: "[10:12 am, 17/12/2026] Priya (Client): Hi! We need a 5-page portfolio website and booking form for our studio in Pune.\n[10:14 am, 17/12/2026] Priya (Client): We don't need an online shop.\n[10:15 am, 17/12/2026] Priya (Client): Budget is ₹30,000 and launch is 15 Jan, but photos will be shared later."
 };
 
 const EDGE_CASE_SAMPLE = "Hi team, Mr. Sharma here (e.g. our hotel in Goa, approx. 40 rooms). We don't need an online shop for now, but maybe later we'll want bookings. Need a clean, modern site, simple and fast, ASAP.\n• Booking form\n• Gallery - 10 pics\nBudget is around 50k, or 80k if we add the booking system. Pay Rs. 1.5L total. Deadline 3/4. Copy will be sent sometime next week by someone from our team. Hosting should be sorted by the usual guys. Final approval from management.";
