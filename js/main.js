@@ -7,6 +7,10 @@ import {
 } from "./render.js";
 import { renderEditableBrief } from "./brief.js";
 import { renderClientQuestions } from "./questions.js";
+import { computeScopeDiff } from "./diff.js";
+
+const SAMPLE_CLIENT_REPLY = "We need 6 pages total (Home, Menu, Gallery, About, Location, Contact). Budget is ₹28,000 and launch is 10 Jan. Photos and copy will be provided by our team.";
+
 
 const SAMPLES = {
   cafe: "Hi! I need a modern website for my cafe in Koregaon Park quickly. It should have our digital menu, photo gallery, Google Maps location, and a contact form. We will share photos later.",
@@ -29,6 +33,8 @@ const toneSelect = document.getElementById("toneSelect");
 const reviewBtn = document.getElementById("reviewBtn");
 
 let currentAnalysis = null;
+let currentDiff = null;
+
 
 function getAuditElements() {
   return {
@@ -269,6 +275,96 @@ if (downloadBtn) {
     URL.revokeObjectURL(url);
   });
 }
+function renderReplyDiffBox(diff) {
+  const box = document.getElementById("diffSummaryBox");
+  const badge = document.getElementById("replyDiffBadge");
+  if (!box) return;
+
+  if (!diff) {
+    if (badge) badge.textContent = "v1";
+    box.innerHTML = '<p class="hint">No client reply applied yet. Paste a reply above or click <strong>Load Sample Reply</strong> to see v1 &rarr; v2 scope resolution.</p>';
+    return;
+  }
+
+  if (badge) badge.textContent = `v2 (+${diff.deltaScore}%)`;
+  box.innerHTML = "";
+
+  const banner = document.createElement("div");
+  banner.className = "diff-banner";
+  banner.innerHTML = `<span>Scope Updated: v1 (${diff.v1Score}%) &rarr; v2 (${diff.v2Score}%)</span><span>+${diff.deltaScore}% Readiness</span>`;
+  box.appendChild(banner);
+
+  if (diff.resolvedItems.length > 0) {
+    for (const item of diff.resolvedItems) {
+      const card = document.createElement("div");
+      card.className = "diff-card";
+      card.innerHTML = `<strong>&#10003; Resolved (${item.category}):</strong> "${item.quote}" <span class="resolved-badge">[${item.start}:${item.end}] VERIFIED</span>`;
+      box.appendChild(card);
+    }
+  } else {
+    const empty = document.createElement("div");
+    empty.className = "diff-card";
+    empty.textContent = "No firm new commitments found in this reply (check hedged items below).";
+    box.appendChild(empty);
+  }
+
+  for (const hedge of diff.hedgedInReply) {
+    const hCard = document.createElement("div");
+    hCard.className = "diff-card is-hedged";
+    hCard.innerHTML = `<strong>&#9888; Kept "To be confirmed" (Hedged):</strong> "${hedge.quote}" — ${hedge.reason}`;
+    box.appendChild(hCard);
+  }
+}
+
+function applyClientReply() {
+  if (!currentAnalysis) {
+    showToast("Review an initial client request first.");
+    return;
+  }
+  const replyInput = document.getElementById("replyInput");
+  const replyText = replyInput ? replyInput.value.trim() : "";
+  if (!replyText) {
+    showToast("Paste a client reply or click Load Sample Reply.");
+    return;
+  }
+
+  currentDiff = computeScopeDiff(currentAnalysis, replyText);
+  if (!currentDiff) return;
+
+  updateReadinessUI(currentDiff.v2Score);
+  renderEditableBrief(editableBrief, currentAnalysis, currentDiff);
+  renderClientQuestions(
+    clientQuestions,
+    questionsCountBadge,
+    { ...currentAnalysis, missing: currentDiff.remainingMissing },
+    toneSelect.value
+  );
+  renderReplyDiffBox(currentDiff);
+  showToast(`Applied reply! Readiness updated to ${currentDiff.v2Score}%.`);
+}
+
+document.getElementById("loadSampleReplyBtn")?.addEventListener("click", () => {
+  const replyInput = document.getElementById("replyInput");
+  if (replyInput) {
+    replyInput.value = SAMPLE_CLIENT_REPLY;
+    applyClientReply();
+  }
+});
+
+document.getElementById("applyReplyBtn")?.addEventListener("click", applyClientReply);
+
+document.getElementById("clearReplyBtn")?.addEventListener("click", () => {
+  const replyInput = document.getElementById("replyInput");
+  if (replyInput) replyInput.value = "";
+  currentDiff = null;
+  renderReplyDiffBox(null);
+  if (currentAnalysis) {
+    updateReadinessUI(currentAnalysis.score);
+    renderEditableBrief(editableBrief, currentAnalysis, null);
+    renderClientQuestions(clientQuestions, questionsCountBadge, currentAnalysis, toneSelect.value);
+  }
+});
+
 
 window.addEventListener("DOMContentLoaded", () => {
   const saved = localStorage.getItem("briefready_draft");

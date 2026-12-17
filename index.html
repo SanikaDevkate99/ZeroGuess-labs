@@ -142,6 +142,11 @@
                         aria-selected="true" data-tab="review">
                         Review <span id="totalFindingsBadge" class="count-badge">0</span>
                     </button>
+                    <button class="tab" role="tab" id="tab-reply" aria-controls="panel-reply" aria-selected="false"
+                        tabindex="-1" data-tab="reply">
+                        Client Reply &amp; Diff <span id="replyDiffBadge" class="count-badge">v1</span>
+                    </button>
+
                     <button class="tab" role="tab" id="tab-brief" aria-controls="panel-brief" aria-selected="false"
                         tabindex="-1" data-tab="brief">
                         Editable brief
@@ -194,6 +199,34 @@
                         <div id="excludedList" class="finding-list"></div>
                     </section>
                 </div>
+                <!-- Client Reply & Diff panel -->
+                <div class="tabpanel" role="tabpanel" id="panel-reply" aria-labelledby="tab-reply">
+                    <div class="panel-toolbar">
+                        <p class="hint">Paste the client's reply to auto-resolve <span class="tbc-tag">To be
+                                confirmed</span> fields.</p>
+                        <div class="toolbar-actions">
+                            <button id="loadSampleReplyBtn" type="button" class="btn btn-ghost btn-sm">Load Sample
+                                Reply</button>
+                        </div>
+                    </div>
+
+                    <textarea id="replyInput" class="request-textarea" rows="4"
+                        placeholder="Paste the client's follow-up WhatsApp/email answers here (e.g., page count, budget, deadline, or revision rules)..."></textarea>
+
+                    <div class="action-bar" style="margin-top: 10px;">
+                        <button id="applyReplyBtn" type="button" class="btn btn-primary btn-sm">Apply Reply &amp;
+                            Diff</button>
+                        <button id="clearReplyBtn" type="button" class="btn btn-ghost btn-sm">Clear Reply</button>
+                    </div>
+
+                    <div id="diffSummaryBox" class="diff-summary-box" style="margin-top: 14px;">
+                        <p class="hint">No client reply applied yet. Paste a reply above or click <strong>Load Sample
+                                Reply</strong> to see v1 &rarr; v2 scope resolution.</p>
+                    </div>
+                </div>
+
+                <!-- Brief panel -->
+
 
                 <!-- Brief panel -->
                 <div class="tabpanel" role="tabpanel" id="panel-brief" aria-labelledby="tab-brief">

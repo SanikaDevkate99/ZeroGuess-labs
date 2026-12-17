@@ -1,17 +1,20 @@
 import { MISSING_PILLARS } from "./rules/missing.js";
 
-export function renderEditableBrief(container, analysis) {
+export function renderEditableBrief(container, analysis, diffResult = null) {
   container.innerHTML = "";
-  const { confirmed, excluded } = analysis;
+  const confirmed = diffResult ? diffResult.mergedConfirmed : analysis.confirmed;
+  const excluded = diffResult ? diffResult.mergedExcluded : analysis.excluded;
 
   const title = document.createElement("h3");
-  title.textContent = "PROJECT BRIEF DRAFT (CITATION-LOCKED)";
+  title.textContent = diffResult
+    ? "PROJECT BRIEF DRAFT (V2 · UPDATED WITH CLIENT REPLY)"
+    : "PROJECT BRIEF DRAFT (CITATION-LOCKED)";
   container.appendChild(title);
 
   const specList = document.createElement("ul");
 
   for (const pillar of MISSING_PILLARS) {
-    const matches = confirmed.filter(c => c.category === pillar.field);
+    const matches = confirmed.filter((c) => c.category === pillar.field);
     const li = document.createElement("li");
 
     const strong = document.createElement("strong");
@@ -24,13 +27,21 @@ export function renderEditableBrief(container, analysis) {
     editableVal.setAttribute("aria-label", `Edit ${pillar.field}`);
 
     if (matches.length > 0) {
-      editableVal.textContent = matches.map(m => `"${m.quote}"`).join(", ");
+      editableVal.textContent = matches.map((m) => `"${m.quote}"`).join(", ");
+      li.appendChild(editableVal);
+
+      if (matches.some((m) => m.source === "reply")) {
+        const badge = document.createElement("span");
+        badge.className = "resolved-badge";
+        badge.textContent = "RESOLVED FROM REPLY";
+        li.appendChild(badge);
+      }
     } else {
       editableVal.className = "tbc-tag";
       editableVal.textContent = "To be confirmed";
+      li.appendChild(editableVal);
     }
 
-    li.appendChild(editableVal);
     specList.appendChild(li);
   }
   container.appendChild(specList);
@@ -49,7 +60,8 @@ export function renderEditableBrief(container, analysis) {
 
       const labelSpan = document.createElement("span");
       labelSpan.contentEditable = "true";
-      labelSpan.textContent = `${item.category} — Verified quote: "${item.quote}"`;
+      const srcTag = item.source === "reply" ? " [Client Reply]" : "";
+      labelSpan.textContent = `${item.category} — Verified quote: "${item.quote}"${srcTag}`;
 
       li.append(cb, labelSpan);
       checkList.appendChild(li);
