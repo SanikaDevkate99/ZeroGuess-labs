@@ -121,6 +121,39 @@ export function renderEditableBrief(
     container.appendChild(exList);
   }
 
+  // Bonus: Automated 40/30/30 Milestone Schedule when a verified budget figure is present
+  const budgetMatches = confirmed.filter((c) => c.category === "Budget & Payment Terms");
+  const numMatch = budgetMatches.map((m) => m.quote).join(" ").match(/(₹|\$|rs\.?|inr|usd)?\s*([\d,]{3,})/i);
+  if (numMatch) {
+    const currency = (numMatch[1] || "₹").trim();
+    const total = Number(numMatch[2].replace(/,/g, ""));
+    if (!Number.isNaN(total) && total > 0) {
+      const m1 = Math.round(total * 0.4).toLocaleString("en-IN");
+      const m2 = Math.round(total * 0.3).toLocaleString("en-IN");
+      const m3 = (total - Math.round(total * 0.4) - Math.round(total * 0.3)).toLocaleString("en-IN");
+
+      const payHeading = document.createElement("h3");
+      payHeading.textContent = "SUGGESTED MILESTONE SCHEDULE (FROM VERIFIED BUDGET)";
+      container.appendChild(payHeading);
+
+      const payList = document.createElement("ul");
+      [
+        `Milestone 1 — Project Kickoff (40%): ${currency}${m1}`,
+        `Milestone 2 — Design & Staging Review (30%): ${currency}${m2}`,
+        `Milestone 3 — Final Handover & Deployment (30%): ${currency}${m3}`
+      ].forEach((line) => {
+        const li = document.createElement("li");
+        const span = document.createElement("span");
+        span.contentEditable = "true";
+        span.textContent = line;
+        li.appendChild(span);
+        payList.appendChild(li);
+      });
+      container.appendChild(payList);
+    }
+  }
+
+
   // Print-only Client Sign-Off Block (visible when printing / saving Sign-Off PDF)
   const signoff = document.createElement("div");
   signoff.className = "print-signoff-block";
