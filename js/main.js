@@ -446,12 +446,52 @@ document.getElementById("resetSimBtn")?.addEventListener("click", () => {
 });
 
 document.getElementById("printSignoffBtn")?.addEventListener("click", () => {
-  if (!currentAnalysis) {
+  if (!currentAnalysis || !editableBrief) {
     showToast("Review a client request first before printing.");
     return;
   }
-  window.print();
+
+  const clone = editableBrief.cloneNode(true);
+  clone.querySelectorAll(".sim-toggle-btn").forEach((btn) => btn.remove());
+
+  const printWin = window.open("", "_blank", "width=850,height=950");
+  if (!printWin) {
+    window.print();
+    return;
+  }
+
+  printWin.document.write(`<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>BriefReady — Client Scope Sign-Off</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #0f172a; padding: 36px 44px; line-height: 1.55; }
+    .doc-header { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2px solid #0f172a; padding-bottom: 10px; margin-bottom: 18px; }
+    .doc-header h1 { font-size: 18px; margin: 0; }
+    .doc-header span { font-size: 12px; color: #475569; }
+    h3 { font-size: 12.5px; letter-spacing: 0.05em; text-transform: uppercase; color: #1e293b; border-bottom: 1px solid #cbd5e1; padding-bottom: 4px; margin-top: 20px; }
+    ul { padding-left: 20px; }
+    li { margin-bottom: 6px; font-size: 13.5px; }
+    .tbc-tag { background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; padding: 1px 6px; border-radius: 4px; font-weight: 600; font-size: 12px; }
+    .resolved-badge { background: #d1fae5; color: #065f46; border: 1px solid #10b981; padding: 1px 6px; border-radius: 999px; font-weight: 700; font-size: 11px; margin-left: 6px; }
+    .sim-badge { background: #dbeafe; color: #1e40af; border: 1px solid #3b82f6; padding: 1px 6px; border-radius: 999px; font-weight: 700; font-size: 11px; margin-left: 6px; }
+    .print-signoff-block { display: block !important; margin-top: 28px; padding: 14px 16px; border: 1.5px solid #0f172a; border-radius: 6px; background: #f8fafc; break-inside: avoid; }
+    .signoff-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 16px; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div class="doc-header">
+    <h1>BriefReady — Citation-Locked Scope Summary</h1>
+    <span>ZeroGuess Labs · ${new Date().toLocaleDateString()}</span>
+  </div>
+  ${clone.innerHTML}
+  <script>window.onload = () => { window.print(); };<\/script>
+</body>
+</html>`);
+  printWin.document.close();
 });
+
 
 
 function initApp() {
