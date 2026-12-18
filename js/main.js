@@ -249,6 +249,7 @@ document.addEventListener("keydown", (e) => {
 function briefToMarkdown(root) {
   const lines = [];
   root.querySelectorAll("h1,h2,h3,h4,p,li").forEach((el) => {
+    if (el.closest(".print-signoff-block")) return;
     if (el.tagName === "P" && el.closest("li")) return;
     const text = el.textContent.replace(/\s+/g, " ").trim();
     if (!text) return;
