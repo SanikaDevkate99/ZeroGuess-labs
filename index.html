@@ -38,15 +38,28 @@
             <span class="pill"><i class="dot dot-violet"></i>Deterministic · no AI</span>
         </div>
 
-        <div class="readiness" aria-live="polite">
-            <div class="readiness-head">
-                <span class="readiness-title">Brief readiness</span>
-                <span id="readinessLabel" class="readiness-label">Awaiting request</span>
+
+        <div class="header-controls" style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
+            <div class="readiness" aria-live="polite">
+                <div class="readiness-head">
+                    <span class="readiness-title">Brief readiness</span>
+                    <span id="readinessLabel" class="readiness-label">Awaiting request</span>
+                </div>
+                <div class="progress-track" role="presentation">
+                    <div id="readinessProgress" class="progress-fill"></div>
+                </div>
             </div>
-            <div class="progress-track" role="presentation">
-                <div id="readinessProgress" class="progress-fill"></div>
+            <div class="profile-picker">
+                <label for="riskProfileSelect" class="profile-label">RISK PROFILE</label>
+                <select id="riskProfileSelect" class="profile-select" aria-label="Domain Risk Profile">
+                    <option value="freelancer" selected>Solo Freelancer</option>
+                    <option value="agency">Web/Mobile Agency</option>
+                    <option value="saas">SaaS / E-Commerce</option>
+                </select>
             </div>
         </div>
+        <!-- keep your existing readiness-wrap div right here -->
+
     </header>
 
     <!-- ============ WORKSPACE ============ -->
@@ -234,10 +247,15 @@
                         <p class="hint">Facts only. Unresolved fields stay <span class="tbc-tag">To be confirmed</span>.
                             Click any field to edit.</p>
                         <div class="toolbar-actions">
+                            <button id="resetSimBtn" type="button" class="btn btn-ghost btn-sm" hidden>Reset
+                                Sim</button>
+                            <button id="printSignoffBtn" type="button" class="btn btn-ghost btn-sm">🖨 Print Sign-Off
+                                PDF</button>
                             <button id="downloadBriefBtn" type="button" class="btn btn-ghost btn-sm">↓ Download
                                 .md</button>
                             <button id="copyBriefBtn" type="button" class="btn btn-primary btn-sm">Copy Brief</button>
                         </div>
+
                     </div>
                     <div id="editableBrief" class="editable-brief"></div>
                 </div>

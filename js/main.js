@@ -8,6 +8,8 @@ import {
 import { renderEditableBrief } from "./brief.js";
 import { renderClientQuestions } from "./questions.js";
 import { computeScopeDiff } from "./diff.js";
+import { calculateWeightedReadiness } from "./profiles.js";
+
 
 const SAMPLE_CLIENT_REPLY = "We need 6 pages total (Home, Menu, Gallery, About, Location, Contact). Budget is ₹28,000 and launch is 10 Jan. Photos and copy will be provided by our team.";
 
@@ -34,6 +36,9 @@ const reviewBtn = document.getElementById("reviewBtn");
 
 let currentAnalysis = null;
 let currentDiff = null;
+let currentProfile = "freelancer";
+const simulatedFields = new Set();
+
 
 
 function getAuditElements() {
@@ -363,6 +368,85 @@ document.getElementById("clearReplyBtn")?.addEventListener("click", () => {
     renderEditableBrief(editableBrief, currentAnalysis, null);
     renderClientQuestions(clientQuestions, questionsCountBadge, currentAnalysis, toneSelect.value);
   }
+});
+
+function refreshWeightedReadiness() {
+  if (!currentAnalysis) return;
+
+  const baseConfirmed = currentDiff
+    ? currentDiff.mergedConfirmed
+    : currentAnalysis.confirmed;
+  const confirmedSet = new Set([
+    ...baseConfirmed.map((c) => c.category),
+    ...simulatedFields
+  ]);
+
+  const unclearCount = currentDiff
+    ? currentAnalysis.unclear.length + currentDiff.hedgedInReply.length
+    : currentAnalysis.unclear.length;
+
+  const baseMissing = currentDiff
+    ? currentDiff.remainingMissing
+    : currentAnalysis.missing;
+  const effectiveMissing = baseMissing.filter((m) => !simulatedFields.has(m.category));
+
+  const weightedScore = calculateWeightedReadiness(
+    confirmedSet,
+    unclearCount,
+    effectiveMissing,
+    currentProfile
+  );
+
+  updateReadinessUI(weightedScore);
+
+  const resetBtn = document.getElementById("resetSimBtn");
+  if (resetBtn) {
+    resetBtn.hidden = simulatedFields.size === 0;
+  }
+}
+
+function handleToggleSimulate(field) {
+  if (simulatedFields.has(field)) {
+    simulatedFields.delete(field);
+  } else {
+    simulatedFields.add(field);
+  }
+  renderEditableBrief(
+    editableBrief,
+    currentAnalysis,
+    currentDiff,
+    simulatedFields,
+    handleToggleSimulate
+  );
+  refreshWeightedReadiness();
+}
+
+document.getElementById("riskProfileSelect")?.addEventListener("change", (e) => {
+  currentProfile = e.target.value;
+  refreshWeightedReadiness();
+  showToast(`Switched risk profile to ${e.target.options[e.target.selectedIndex].text}`);
+});
+
+document.getElementById("resetSimBtn")?.addEventListener("click", () => {
+  simulatedFields.clear();
+  if (currentAnalysis) {
+    renderEditableBrief(
+      editableBrief,
+      currentAnalysis,
+      currentDiff,
+      simulatedFields,
+      handleToggleSimulate
+    );
+    refreshWeightedReadiness();
+  }
+});
+
+document.getElementById("printSignoffBtn")?.addEventListener("click", () => {
+  if (!currentAnalysis) {
+    showToast("Review a client request first before printing.");
+    return;
+  }
+  window.print();
 });
 
 

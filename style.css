@@ -1233,3 +1233,132 @@ kbd {
     border-color: rgba(245, 158, 11, 0.4);
     background: rgba(245, 158, 11, 0.08);
 }
+
+/* ---- Round 3: Risk Profiles, Readiness Simulator & Print Sign-Off PDF ---- */
+.profile-picker {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.profile-label {
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+}
+
+.profile-select {
+    padding: 5px 10px;
+    font: 600 12.5px var(--sans);
+    color: var(--text);
+    background: var(--surface-inset);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+}
+
+.sim-badge {
+    display: inline-block;
+    margin-left: 8px;
+    padding: 2px 7px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: #93c5fd;
+    background: rgba(59, 130, 246, 0.16);
+    border: 1px solid rgba(59, 130, 246, 0.4);
+    border-radius: 999px;
+}
+
+.sim-tag {
+    color: #93c5fd;
+    font-style: italic;
+}
+
+.sim-toggle-btn {
+    margin-left: 10px;
+    padding: 2px 8px;
+    font: 600 11px var(--sans);
+    color: var(--muted);
+    background: transparent;
+    border: 1px dashed var(--border);
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.sim-toggle-btn:hover,
+.sim-toggle-btn.is-active {
+    color: #93c5fd;
+    border-color: rgba(59, 130, 246, 0.55);
+    background: rgba(59, 130, 246, 0.12);
+}
+
+.print-signoff-block {
+    display: none;
+}
+
+@media print {
+    body {
+        background: #ffffff !important;
+        color: #111827 !important;
+    }
+
+    .topbar,
+    .col-left,
+    .tabbar,
+    .panel-toolbar,
+    .sim-toggle-btn,
+    .toast {
+        display: none !important;
+    }
+
+    .workspace,
+    .col-right,
+    .card-tabs,
+    #panel-brief {
+        display: block !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        border: none !important;
+        box-shadow: none !important;
+        background: #ffffff !important;
+        color: #111827 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+
+    .editable-brief,
+    .editable-brief h3,
+    .editable-brief li,
+    .editable-brief strong,
+    .editable-brief span {
+        color: #111827 !important;
+        background: transparent !important;
+    }
+
+    .tbc-tag {
+        color: #b45309 !important;
+        border: 1px solid #f59e0b !important;
+    }
+
+    .resolved-badge {
+        color: #065f46 !important;
+        border: 1px solid #10b981 !important;
+    }
+
+    .print-signoff-block {
+        display: block !important;
+        margin-top: 28px;
+        padding-top: 16px;
+        border-top: 2px solid #111827;
+        color: #111827 !important;
+    }
+
+    .signoff-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+        margin-top: 16px;
+    }
+}
