@@ -39,25 +39,16 @@
         </div>
 
 
-        <div class="header-controls" style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
-            <div class="readiness" aria-live="polite">
-                <div class="readiness-head">
-                    <span class="readiness-title">Brief readiness</span>
-                    <span id="readinessLabel" class="readiness-label">Awaiting request</span>
-                </div>
-                <div class="progress-track" role="presentation">
-                    <div id="readinessProgress" class="progress-fill"></div>
-                </div>
+        <div class="readiness" aria-live="polite">
+            <div class="readiness-head">
+                <span class="readiness-title">Brief readiness</span>
+                <span id="readinessLabel" class="readiness-label">Awaiting request</span>
             </div>
-            <div class="profile-picker">
-                <label for="riskProfileSelect" class="profile-label">RISK PROFILE</label>
-                <select id="riskProfileSelect" class="profile-select" aria-label="Domain Risk Profile">
-                    <option value="freelancer" selected>Solo Freelancer</option>
-                    <option value="agency">Web/Mobile Agency</option>
-                    <option value="saas">SaaS / E-Commerce</option>
-                </select>
+            <div class="progress-track" role="presentation">
+                <div id="readinessProgress" class="progress-fill"></div>
             </div>
         </div>
+
         <!-- keep your existing readiness-wrap div right here -->
 
     </header>
@@ -246,6 +237,12 @@
                     <div class="panel-toolbar">
                         <p class="hint">Facts only. Unresolved fields stay <span class="tbc-tag">To be confirmed</span>.
                             Click any field to edit.</p>
+                        <div class="profile-pills" role="group" aria-label="Domain Risk Profile">
+                            <button type="button" class="pill-btn is-active" data-profile="freelancer">Solo</button>
+                            <button type="button" class="pill-btn" data-profile="agency">Agency</button>
+                            <button type="button" class="pill-btn" data-profile="saas">SaaS</button>
+                        </div>
+
                         <div class="toolbar-actions">
                             <button id="resetSimBtn" type="button" class="btn btn-ghost btn-sm" hidden>Reset
                                 Sim</button>

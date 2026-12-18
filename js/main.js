@@ -421,10 +421,14 @@ function handleToggleSimulate(field) {
   refreshWeightedReadiness();
 }
 
-document.getElementById("riskProfileSelect")?.addEventListener("change", (e) => {
-  currentProfile = e.target.value;
-  refreshWeightedReadiness();
-  showToast(`Switched risk profile to ${e.target.options[e.target.selectedIndex].text}`);
+document.querySelectorAll("[data-profile]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("[data-profile]").forEach((b) => b.classList.remove("is-active"));
+    btn.classList.add("is-active");
+    currentProfile = btn.dataset.profile;
+    refreshWeightedReadiness();
+    showToast(`Risk profile: ${btn.textContent}`);
+  });
 });
 
 document.getElementById("resetSimBtn")?.addEventListener("click", () => {

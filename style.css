@@ -1235,11 +1235,35 @@ kbd {
 }
 
 /* ---- Round 3: Risk Profiles, Readiness Simulator & Print Sign-Off PDF ---- */
-.profile-picker {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
+.profile-pills {
+    display: inline-flex;
+    background: var(--surface-inset);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 2px;
+    gap: 2px;
 }
+
+.pill-btn {
+    padding: 3px 10px;
+    font: 600 11.5px var(--sans);
+    color: var(--muted);
+    background: transparent;
+    border: none;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.pill-btn:hover {
+    color: var(--text);
+}
+
+.pill-btn.is-active {
+    color: #ffffff;
+    background: var(--accent);
+}
+
 
 .profile-label {
     font-size: 0.65rem;
